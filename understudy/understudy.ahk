@@ -707,7 +707,7 @@ Redraw(*) {
     NumPut("Int", width, "Int", height, size)                                                 ; width and height
     source := Buffer(8, 0)                                                                    ; top-left of the bitmap
     DllCall("UpdateLayeredWindow", "Ptr", overlay.Hwnd, "Ptr", 0, "Ptr", origin, "Ptr", size, "Ptr", hdc,
-        "Ptr", source, "UInt", 0, "UInt", 0x01FF0000, "UInt", 2)                              ; show the bitmap with per-pixel transparency
+        "Ptr", source, "UInt", 0, "UInt*", 0x01FF0000, "UInt", 2)                             ; show the bitmap with per-pixel transparency
     DllCall("gdiplus\GdipDeleteGraphics", "Ptr", graphics)                                    ; free the canvas
     DllCall("SelectObject", "Ptr", hdc, "Ptr", obm)                                           ; restore the drawing context
     DllCall("DeleteObject", "Ptr", hbm)                                                       ; free the bitmap
