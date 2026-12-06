@@ -7,3 +7,4 @@ WowClassic.exe  # World of Warcraft Classic
 AoE2DE_s.exe  # Age of Empires II: Definitive Edition
 AoE3DE_s.exe  # Age of Empires III: Definitive Edition
 RelicCardinal.exe  # Age of Empires IV
+bg3_dx11.exe # Baldur's Gate 3
