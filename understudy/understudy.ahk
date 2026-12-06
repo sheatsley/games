@@ -8,8 +8,7 @@ ListLines(false)                                                                
 A_MaxHotkeysPerInterval := 1000                                                               ; allow fast scrolling without hotkey warnings
 
 ; user configuration
-games := ["HeroesOfTheStorm_x64.exe", "Wow.exe", "WowClassic.exe",
-    "AoE2DE_s.exe", "AoE3DE_s.exe", "RelicCardinal.exe"]                                      ; executables to work in
+gamesFile := A_ScriptDir "\games.txt"                                                         ; executables to work in, one per line
 pauseKey := "Home"                                                                            ; pause or resume every mapping
 unbindKey := "Delete"                                                                         ; unbind the next key (press twice to unbind every key)
 toggleKey := "F2"                                                                             ; turn the next key into a hold toggle
@@ -35,6 +34,7 @@ fillColor := 0x1EFFFFFF                                                         
 profileFile := A_ScriptDir "\profiles.ini"                                                    ; where mappings are saved per game
 
 ; script configuration
+games := LoadGames(gamesFile)                                                                 ; executables to work in
 pauseKey := GetKeyName(pauseKey)                                                              ; normalize key names (e.g. Del becomes Delete)
 unbindKey := GetKeyName(unbindKey)                                                            ; normalize the unbind key name
 toggleKey := GetKeyName(toggleKey)                                                            ; normalize the toggle key name
@@ -88,8 +88,9 @@ DllCall("gdiplus\GdipSetStringFormatAlign", "Ptr", textFormat, "Int", 1)        
 DllCall("gdiplus\GdipSetStringFormatLineAlign", "Ptr", textFormat, "Int", 1)                  ; center labels vertically
 overlay := Gui("-Caption +E0x80000 +E0x20 +E0x08000000 +AlwaysOnTop +ToolWindow -DPIScale")   ; click-through, never focused
 A_IconTip := "Understudy"                                                                     ; tray icon tooltip
-A_TrayMenu.Insert("1&", "Edit Profiles", EditProfiles)                                        ; open the profile file from the tray
-A_TrayMenu.Insert("2&")                                                                       ; separator
+A_TrayMenu.Insert("1&", "Edit Games", EditGames)                                              ; open the games file from the tray
+A_TrayMenu.Insert("2&", "Edit Profiles", EditProfiles)                                        ; open the profile file from the tray
+A_TrayMenu.Insert("3&")                                                                       ; separator
 OnExit(Cleanup)                                                                               ; release held keys when exiting
 
 ; hotkey configuration
@@ -337,6 +338,13 @@ DrawKey(graphics, key, outline, fill, unit, pad) {
     }
 }
 
+; opens the games file in Notepad (from the tray menu)
+EditGames(*) {
+    if !FileExist(gamesFile)                                                                  ; create an empty file to open
+        FileAppend("", gamesFile)
+    Run('notepad.exe "' gamesFile '"')                                                        ; open the file
+}
+
 ; opens the profile file in Notepad (from the tray menu)
 EditProfiles(*) {
     if !FileExist(profileFile)                                                                ; create an empty file to open
@@ -446,6 +454,22 @@ LoadFontFamily(name) {
         }
     }
     return 0                                                                                  ; no font found, so keys are drawn without labels
+}
+
+; reads the games file and returns its executables (blank lines and # comments are skipped)
+LoadGames(file) {
+    executables := []                                                                         ; executables to work in
+    try text := FileRead(file)                                                                ; the whole games file
+    catch {                                                                                   ; without a games file, Understudy works in nothing
+        TrayTip("No games file found at " file ". Choose Edit Games from the tray menu to add one.", "Understudy", 2)
+        return executables
+    }
+    for line in StrSplit(text, "`n", "`r") {                                                  ; read each line
+        line := Trim(RegExReplace(line, "#.*"))                                               ; drop comments and surrounding spaces
+        if line != ""                                                                         ; skip blank lines
+            executables.Push(line)
+    }
+    return executables
 }
 
 ; reads a game's saved mappings from the profile file and returns them as a Map

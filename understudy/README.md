@@ -15,7 +15,7 @@ It grew out of the toggles in [HotS](../hots), generalized for any game: right-c
 
 ## Setup
 
-Understudy only acts inside the games listed in `games` at the top of `understudy.ahk`. Out of the box that's Heroes of the Storm, World of Warcraft (retail and Classic), and Age of Empires II, III, and IV. To add a game, start it, open **Window Spy** from the AutoHotkey tray menu, and add the executable shown after `ahk_exe`.
+Understudy only acts inside the games listed in `games.txt`, one executable per line, next to the script. Keeping the list in its own file means updating `understudy.ahk` never touches it. Out of the box it lists Heroes of the Storm, World of Warcraft (retail and Classic), and Age of Empires II, III, and IV. To add a game, start it, open **Window Spy** from the AutoHotkey tray menu, and add the executable shown after `ahk_exe`. You can open the file with **Edit Games** in the tray menu, then choose **Reload Script** to pick up the change. Lines starting with `#`, and anything after a `#`, are comments.
 
 Then run `understudy.ahk`. It sits in the tray and waits; the first time a listed game is focused, a low-high beep means its profile loaded. To start Understudy when you log in, put a shortcut to it in `shell:startup`.
 
@@ -83,7 +83,7 @@ Spam entries store milliseconds between presses. Macro entries store the trigger
 
 ## Configuration
 
-Everything else is set at the top of `understudy.ahk`:
+Apart from the game list, everything is set at the top of `understudy.ahk`:
 
 - **Keys:** `pauseKey`, `unbindKey`, `toggleKey`, `spamKey`, `remapKey`, `macroKey`
 - **Spam:** `spamRate` (default 250 ms), `spamLimits`, `spamStep`

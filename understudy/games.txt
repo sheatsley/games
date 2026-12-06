@@ -1,0 +1,9 @@
+# Executables Understudy works in, one per line. To find a game's executable,
+# start it, open Window Spy from the AutoHotkey tray menu, and copy the name
+# shown after ahk_exe. Reload Understudy after editing.
+HeroesOfTheStorm_x64.exe  # Heroes of the Storm
+Wow.exe  # World of Warcraft
+WowClassic.exe  # World of Warcraft Classic
+AoE2DE_s.exe  # Age of Empires II: Definitive Edition
+AoE3DE_s.exe  # Age of Empires III: Definitive Edition
+RelicCardinal.exe  # Age of Empires IV
