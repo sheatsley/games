@@ -20,8 +20,7 @@ spamRate := 250                                                                 
 spamLimits := [20, 2000]                                                                      ; fastest and slowest spam rates, in milliseconds
 spamStep := 0.15                                                                              ; fraction one scroll notch changes the spam rate by
 captureTimeout := 5                                                                           ; seconds to wait for a key before cancelling
-flashDuration := 150                                                                          ; how long a pressed key flashes, in milliseconds
-flashBrightness := 0.5                                                                        ; flash strength (positive brightens, negative darkens)
+heldBrightness := 0.5                                                                         ; how much a held key brightens (negative darkens instead)
 overlayEnabled := true                                                                        ; show the keystroke overlay
 overlayScale := 1.0                                                                           ; overlay size (1.0 draws 40-pixel keys)
 overlayMargin := 24                                                                           ; distance from the bottom-left corner of the screen
@@ -79,7 +78,6 @@ recordEvents := []                                                              
 recordHeld := Map()                                                                           ; keys currently held while recording
 pendingRate := spamRate                                                                       ; spam rate chosen while waiting for a spam key
 lastRate := spamRate                                                                          ; most recently used spam rate
-flashUntil := Map()                                                                           ; when each key's flash ends
 DllCall("QueryPerformanceFrequency", "Int64*", &qpcFrequency := 0)                            ; high-resolution timer
 gdipToken := StartGdip()                                                                      ; start GDI+ for drawing the overlay
 fontStyle := 0                                                                                ; regular label weight (bold if the font falls back)
@@ -143,14 +141,14 @@ Beep(name) {
         SoundBeep(tone[1], tone[2])                                                           ; frequency and duration
 }
 
-; returns a lighter (or, with negative flashBrightness, darker) version of an ARGB color
+; returns a lighter (or, with negative heldBrightness, darker) version of an ARGB color
 Brighten(color) {
-    target := flashBrightness > 0 ? 255 : 0                                                   ; blend toward white or black
+    target := heldBrightness > 0 ? 255 : 0                                                    ; blend toward white or black
     rgb := 0                                                                                  ; the blended red, green, and blue channels
     loop 3 {                                                                                  ; blend each channel
         shift := (A_Index - 1) * 8                                                            ; bit offset of this channel
         channel := (color >> shift) & 0xFF                                                    ; current channel value
-        rgb |= Round(channel + (target - channel) * Abs(flashBrightness)) << shift            ; blended value
+        rgb |= Round(channel + (target - channel) * Abs(heldBrightness)) << shift             ; blended value
     }
     return (color & 0xFF000000) | rgb                                                         ; keep the original alpha
 }
@@ -357,7 +355,8 @@ EnableKey(key, mapping) {
         case "remap":                                                                         ; press and release are sent as the target key
             hotkeys := Map(prefix key, PressRemap.Bind(key, "down"), prefix key " up", PressRemap.Bind(key, "up"))
         case "macro":                                                                         ; only the recorded modifier combination plays the macro
-            hotkeys := Map((IsMouse(key) ? "" : "$") mapping.mods key, PlayMacro.Bind(key))
+            hotkeys := Map((IsMouse(key) ? "" : "$") mapping.mods key, PlayMacro.Bind(key),
+                "~" prefix key " up", LiftKey.Bind(key))                                      ; watch the release without blocking it
     }
     mapping.hotkeys := []                                                                     ; hotkeys registered for this mapping
     HotIf(IsLive)                                                                             ; mappings work while a game is focused and nothing is paused
@@ -368,13 +367,6 @@ EnableKey(key, mapping) {
         }
     }
     HotIf()                                                                                   ; reset the hotkey context
-}
-
-; briefly brightens a key on the overlay to show it was pressed
-Flash(key) {
-    flashUntil[key] := Now() + flashDuration                                                  ; when the flash ends
-    Redraw()                                                                                  ; draw the flash
-    SetTimer(Redraw, -(flashDuration + 20))                                                   ; redraw again once it ends
 }
 
 ; returns a cached GDI+ font for the label font at a pixel size
@@ -390,7 +382,7 @@ GetFont(size) {
 ; adds the runtime state every mapping needs and returns the mapping
 InitMapping(mapping) {
     mapping.hotkeys := []                                                                     ; hotkeys registered for this mapping
-    mapping.pressed := false                                                                  ; whether the key is physically held (to skip auto-repeat)
+    mapping.pressed := false                                                                  ; whether the key is held (highlights it and skips auto-repeat)
     mapping.down := false                                                                     ; whether a hold toggle is down
     mapping.on := false                                                                       ; whether a spam toggle is running
     mapping.timer := ""                                                                       ; spam timer callback
@@ -439,10 +431,9 @@ KeyLabel(key) => labels.Has(key) ? labels[key] : StrUpper(key)
 ; returns the AutoHotkey key name for a virtual-key code
 KeyName(vk) => GetKeyName(Format("vk{:X}", vk))
 
-; marks a toggled key as released, so the next press counts (and auto-repeat doesn't)
+; marks a mapped key as released, so the next press counts (and auto-repeat doesn't)
 LiftKey(key, *) {
-    if maps.Has(key)                                                                          ; the key may have just been unbound
-        maps[key].pressed := false
+    SetHeld(key, false)                                                                       ; remove the highlight (and let the next press count)
 }
 
 ; returns a GDI+ font family for the label font (falling back to bold Segoe UI)
@@ -593,14 +584,14 @@ ParseMapping(text, &mapping) {
 ; plays a macro from the start (presses while it's already playing are ignored)
 PlayMacro(key, *) {
     mapping := maps[key]                                                                      ; the macro to play
-    Flash(key)                                                                                ; show the press on the overlay
-    if mapping.playing                                                                        ; ignore presses until the macro finishes
-        return
-    mapping.playing := true                                                                   ; mark the macro as playing
-    mapping.step := 1                                                                         ; start from the first event
-    mapping.waited := false                                                                   ; the first delay hasn't passed yet
-    mapping.token += 1                                                                        ; identify this playback (so a cancel can stop it)
-    PlayStep(mapping, mapping.token)                                                          ; play until the first delay
+    if !mapping.playing {                                                                     ; ignore presses until the macro finishes
+        mapping.playing := true                                                               ; mark the macro as playing
+        mapping.step := 1                                                                     ; start from the first event
+        mapping.waited := false                                                               ; the first delay hasn't passed yet
+        mapping.token += 1                                                                    ; identify this playback (so a cancel can stop it)
+        PlayStep(mapping, mapping.token)                                                      ; play until the first delay
+    }
+    SetHeld(key, true)                                                                        ; highlight the key while it's held (after sending, so input isn't delayed)
 }
 
 ; plays a macro's events until the next delay, then schedules itself to continue
@@ -630,8 +621,7 @@ PlayStep(mapping, token) {
 ; sends a remapped key's target when the key is pressed or released
 PressRemap(key, direction, *) {
     Send("{Blind}{" maps[key].target " " direction "}")                                       ; press or release the target key
-    if direction = "down"                                                                     ; show the press on the overlay
-        Flash(key)
+    SetHeld(key, direction = "down")                                                          ; highlight the key while it's held
 }
 
 ; starts or stops spamming a key
@@ -639,7 +629,6 @@ PressSpam(key, *) {
     mapping := maps[key]                                                                      ; the spam mapping
     if mapping.pressed                                                                        ; ignore auto-repeat while the key is held
         return
-    mapping.pressed := true                                                                   ; the key is held until LiftKey
     mapping.on := !mapping.on                                                                 ; flip the spam state
     if mapping.on {                                                                           ; start spamming
         mapping.timer := SpamTick.Bind(key)                                                   ; spam callback for this key
@@ -647,7 +636,7 @@ PressSpam(key, *) {
         SetTimer(mapping.timer, mapping.rate)                                                 ; then keep pressing at the spam rate
     } else                                                                                    ; stop spamming
         SetTimer(mapping.timer, 0)
-    Flash(key)                                                                                ; show the press on the overlay
+    SetHeld(key, true)                                                                        ; highlight the key until LiftKey (after sending, so input isn't delayed)
 }
 
 ; holds a key down, or releases it if it's already held
@@ -655,10 +644,9 @@ PressToggle(key, *) {
     mapping := maps[key]                                                                      ; the toggle mapping
     if mapping.pressed                                                                        ; ignore auto-repeat while the key is held
         return
-    mapping.pressed := true                                                                   ; the key is held until LiftKey
     mapping.down := !mapping.down                                                             ; flip the toggle state
     Send("{Blind}{" key (mapping.down ? " down}" : " up}"))                                   ; hold or release the key
-    Flash(key)                                                                                ; show the press on the overlay
+    SetHeld(key, true)                                                                        ; highlight the key until LiftKey (after sending, so input isn't delayed)
 }
 
 ; records one key or button press or release while recording a macro
@@ -684,7 +672,7 @@ RecordKeyUp(hook, vk, sc) => RecordEvent(KeyName(vk), "u")
 ; records mouse button presses and releases (hotkey callbacks)
 RecordMouse(button, direction, *) => RecordEvent(button, direction)
 
-; repaints the overlay with the current mappings, pause state, and flashes
+; repaints the overlay with the current mappings, pause state, and held keys
 Redraw(*) {
     if !overlayEnabled or activeExe = ""                                                      ; nothing to draw
         return
@@ -771,7 +759,7 @@ RenderKeys(graphics, unit, pad) {
             continue
         outline := paused ? pausedColor : typeColors[mapping.type]                            ; white while paused
         fill := fillColor                                                                     ; nearly transparent background
-        if flashUntil.Has(key) and flashUntil[key] > Now() {                                  ; flash recently pressed keys
+        if mapping.pressed {                                                                  ; highlight keys while they're held
             outline := Brighten(outline)                                                      ; brighter outline and label
             fill := (Min((fill >> 24) * 2, 255) << 24) | (fill & 0xFFFFFF)                    ; slightly stronger background
         }
@@ -820,6 +808,14 @@ SerializeMapping(key, mapping) {
             return text
     }
     return key " toggle"                                                                      ; e.g. "RButton toggle"
+}
+
+; highlights a key on the overlay while it's held down, and removes the highlight on release
+SetHeld(key, held) {
+    if !maps.Has(key) or maps[key].pressed = held                                             ; nothing changed (e.g. auto-repeat)
+        return
+    maps[key].pressed := held                                                                 ; remember whether the key is held
+    Redraw()                                                                                  ; show the change
 }
 
 ; presses a spammed key once (called by its spam timer)
