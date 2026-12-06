@@ -34,7 +34,9 @@ fillColor := 0x1EFFFFFF                                                         
 profileFile := A_ScriptDir "\profiles.ini"                                                    ; where mappings are saved per game
 
 ; script configuration
-games := LoadGames(gamesFile)                                                                 ; executables to work in
+games := []                                                                                   ; executables to work in (read from the games file)
+gamesVersion := -1                                                                            ; modified time and size of the games file when last read
+ReloadGames()                                                                                 ; read the games file
 pauseKey := GetKeyName(pauseKey)                                                              ; normalize key names (e.g. Del becomes Delete)
 unbindKey := GetKeyName(unbindKey)                                                            ; normalize the unbind key name
 toggleKey := GetKeyName(toggleKey)                                                            ; normalize the toggle key name
@@ -251,6 +253,7 @@ CaptureMouse(button, *) {
 ; loads the profile of the focused game, or unloads mappings when focus leaves it
 CheckActive() {
     global activeExe, maps
+    ReloadGames()                                                                             ; pick up edits to the games file
     exe := ""                                                                                 ; executable of the focused window
     try exe := WinGetProcessName("A")                                                         ; may fail briefly while windows change
     if !IsGame(exe)                                                                           ; ignore windows that aren't configured games
@@ -752,6 +755,17 @@ Release(key, mapping) {
 ReleaseAll() {
     for key, mapping in maps                                                                  ; release each mapping
         Release(key, mapping)
+}
+
+; rereads the games file if it changed (or appeared, or disappeared) since it was last read
+ReloadGames() {
+    global games, gamesVersion
+    version := ""                                                                             ; modified time and size ("" if the file is missing)
+    try version := FileGetTime(gamesFile, "M") "|" FileGetSize(gamesFile)
+    if version == gamesVersion                                                                ; unchanged since the last read
+        return
+    gamesVersion := version                                                                   ; remember this version
+    games := LoadGames(gamesFile)                                                             ; reread the executables
 }
 
 ; unbinds every key for the focused game
