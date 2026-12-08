@@ -1,12 +1,12 @@
-# Understudy
+# Switchboard
 
-An [AutoHotkey](https://www.autohotkey.com) script that stands in for your keys while you play. It:
+An [AutoHotkey](https://www.autohotkey.com) script that reroutes your keys while you play. It:
 
 - **Remaps keys on the fly.** Turn any key or mouse button into a hold toggle, a spam toggle, a remap to another key, or a recorded macro, from inside the game and without restarting anything.
 - **Remembers each game.** Mappings are saved per game and load automatically whenever that game is focused.
-- **Shows what's mapped.** A small keystroke overlay draws each mapped key, in its usual keyboard position and colored by mapping type. Beeps confirm every action, so Understudy still works in exclusive fullscreen, where the overlay can't appear.
+- **Shows what's mapped.** A small keystroke overlay draws each mapped key, in its usual keyboard position and colored by mapping type. Beeps confirm every action, so Switchboard still works in exclusive fullscreen, where the overlay can't appear.
 
-It grew out of the toggles in [HotS](../hots), generalized for any game: right-click as a toggle to look around in World of Warcraft, mouse buttons remapped to Alt for Age of Empires hotkeys, and toggled or spammed abilities in Heroes of the Storm.
+It grew out of the toggles in my older Heroes of the Storm script, generalized for any game: right-click as a toggle to look around in World of Warcraft, mouse buttons remapped to Alt for Age of Empires hotkeys, and toggled or spammed abilities in Heroes of the Storm.
 
 ## Requirements
 
@@ -15,13 +15,13 @@ It grew out of the toggles in [HotS](../hots), generalized for any game: right-c
 
 ## Setup
 
-Understudy only acts inside the games listed in `games.txt`, one executable per line, next to the script. Keeping the list in its own file means updating `understudy.ahk` never touches it. Out of the box it lists Heroes of the Storm, World of Warcraft (retail and Classic), and Age of Empires II, III, and IV. To add a game, start it, open **Window Spy** from the AutoHotkey tray menu, and add the executable shown after `ahk_exe`. You can open the file with **Edit Games** in the tray menu. Changes take effect as soon as you save. Lines starting with `#`, and anything after a `#`, are comments.
+Switchboard only acts inside the games listed in `games.txt`, one executable per line, next to the script. Keeping the list in its own file means updating `switchboard.ahk` never touches it. Out of the box it lists Heroes of the Storm, World of Warcraft (retail and Classic), and Age of Empires II, III, and IV. To add a game, start it, open **Window Spy** from the AutoHotkey tray menu, and add the executable shown after `ahk_exe`. You can open the file with **Edit Games** in the tray menu. Changes take effect as soon as you save. Lines starting with `#`, and anything after a `#`, are comments.
 
-Then run `understudy.ahk`. It sits in the tray and waits; the first time a listed game is focused, a low-high beep means its profile loaded. To start Understudy when you log in, put a shortcut to it in `shell:startup`.
+Then run `switchboard.ahk`. It sits in the tray and waits; the first time a listed game is focused, a low-high beep means its profile loaded. To start Switchboard when you log in, put a shortcut to it in `shell:startup`.
 
 ## Usage
 
-Inside a listed game, these keys belong to Understudy and never reach the game:
+Inside a listed game, these keys belong to Switchboard and never reach the game:
 
 | Keys | What it does |
 | --- | --- |
@@ -33,7 +33,7 @@ Inside a listed game, these keys belong to Understudy and never reach the game:
 | `Delete`, `Delete` | Unbinds every key for this game. |
 | `Home` | **Pauses** or resumes every mapping. Pausing releases anything held down, and the overlay turns white. |
 
-A *key* can be any keyboard key or a mouse button (left, right, middle, back, or forward). Each key has one mapping at a time, and binding it again replaces the old one. After a command key, Understudy waits 5 seconds for the next key. Pressing another command key cancels.
+A *key* can be any keyboard key or a mouse button (left, right, middle, back, or forward). Each key has one mapping at a time, and binding it again replaces the old one. After a command key, Switchboard waits 5 seconds for the next key. Pressing another command key cancels.
 
 ### Macros
 
@@ -83,7 +83,7 @@ Spam entries store milliseconds between presses. Macro entries store the trigger
 
 ## Configuration
 
-Apart from the game list, everything is set at the top of `understudy.ahk`:
+Apart from the game list, everything is set at the top of `switchboard.ahk`:
 
 - **Keys:** `pauseKey`, `unbindKey`, `toggleKey`, `spamKey`, `remapKey`, `macroKey`
 - **Spam:** `spamRate` (default 250 ms), `spamLimits`, `spamStep`
@@ -94,7 +94,7 @@ Spam toggles and macros send more than one action per key press, which some game
 
 ## How it works
 
-- **Mappings** are AutoHotkey hotkeys created and removed at runtime. Each one is active only while its game is focused, nothing is paused, and Understudy isn't waiting for a key. Remaps send the target key's press and release separately, so holding works. Toggles ignore key auto-repeat.
+- **Mappings** are AutoHotkey hotkeys created and removed at runtime. Each one is active only while its game is focused, nothing is paused, and Switchboard isn't waiting for a key. Remaps send the target key's press and release separately, so holding works. Toggles ignore key auto-repeat.
 - **Waiting for a key** uses an `InputHook` that blocks the key from the game. Mouse buttons, which `InputHook` can't see, are caught by temporary hotkeys.
 - **Macros** are recorded with high-resolution timestamps and played back on timers, so pausing or unbinding can stop one partway through.
 - **The overlay** is a click-through layered window drawn with GDI+ and shown with per-pixel transparency.
