@@ -4,7 +4,7 @@ Kept in sync with the project ledger.
 
 ## Open TODOs
 
-- [ ] Rename the GitHub repo from `games` to `switchboard` (Settings > General; the API refused it from a cloud session).
+- [ ] Protect `main` with a branch ruleset (block force pushes and deletions, require a pull request with 0 approvals). Must be set in Settings > Rules; the API refused it from a cloud session.
 - [ ] Check that `prmerge` and the push-to-main guards handle this repo's default branch (now `main`, so likely moot).
 
 ## Ideas (none decided)
