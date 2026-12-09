@@ -1,4 +1,4 @@
-; Understudy - a game-agnostic key remapper with a keystroke overlay
+; Switchboard - a game-agnostic key remapper with a keystroke overlay
 
 ; directives
 #Requires AutoHotkey >=2.0                                                                    ; require AutoHotkey v2
@@ -89,7 +89,7 @@ DllCall("gdiplus\GdipCreateStringFormat", "Int", 0x5000, "Int", 0, "Ptr*", &text
 DllCall("gdiplus\GdipSetStringFormatAlign", "Ptr", textFormat, "Int", 1)                      ; center labels horizontally
 DllCall("gdiplus\GdipSetStringFormatLineAlign", "Ptr", textFormat, "Int", 1)                  ; center labels vertically
 overlay := Gui("-Caption +E0x80000 +E0x20 +E0x08000000 +AlwaysOnTop +ToolWindow -DPIScale")   ; click-through, never focused
-A_IconTip := "Understudy"                                                                     ; tray icon tooltip
+A_IconTip := "Switchboard"                                                                     ; tray icon tooltip
 A_TrayMenu.Insert("1&", "Edit Games", EditGames)                                              ; open the games file from the tray
 A_TrayMenu.Insert("2&", "Edit Profiles", EditProfiles)                                        ; open the profile file from the tray
 A_TrayMenu.Insert("3&")                                                                       ; separator
@@ -428,7 +428,7 @@ IsModifier(key) => RegExMatch(key, "i)^[LR](Shift|Control|Alt|Win)$")
 ; returns whether a key name is a mouse button
 IsMouse(key) => RegExMatch(key, "i)^([LRM]Button|XButton[12])$")
 
-; returns whether a key is one of Understudy's command keys
+; returns whether a key is one of Switchboard's command keys
 IsReserved(key) {
     for reserved in reservedKeys                                                              ; compare against each command key
         if key = reserved
@@ -463,8 +463,8 @@ LoadFontFamily(name) {
 LoadGames(file) {
     executables := []                                                                         ; executables to work in
     try text := FileRead(file)                                                                ; the whole games file
-    catch {                                                                                   ; without a games file, Understudy works in nothing
-        TrayTip("No games file found at " file ". Choose Edit Games from the tray menu to add one.", "Understudy", 2)
+    catch {                                                                                   ; without a games file, Switchboard works in nothing
+        TrayTip("No games file found at " file ". Choose Edit Games from the tray menu to add one.", "Switchboard", 2)
         return executables
     }
     for line in StrSplit(text, "`n", "`r") {                                                  ; read each line
