@@ -5,7 +5,7 @@ Kept in sync with the project ledger.
 ## Threads
 
 - Restructure repo as Switchboard: PR 1 squash-merged 2026-12-09; PR 2 (ledger update) merged. Done.
-- Update ledger for merged PRs: this docs PR (prmerge "Merged" status, workflow ownership). Open.
+- Update ledger for merged PRs: PR 3 merged 2026-12-09 (prmerge "Merged" status, workflow ownership), then a final ledger tidy. Done.
 
 ## Open TODOs
 
