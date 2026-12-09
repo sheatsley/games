@@ -4,8 +4,7 @@ Kept in sync with the project ledger.
 
 ## Open TODOs
 
-- [ ] Protect `main` with a branch ruleset (block force pushes and deletions, require a pull request with 0 approvals). Must be set in Settings > Rules; the API refused it from a cloud session.
-- [ ] Check that `prmerge` and the push-to-main guards handle this repo's default branch (now `main`, so likely moot).
+(none)
 
 ## Ideas (none decided)
 
@@ -20,3 +19,4 @@ Kept in sync with the project ledger.
 
 - 2026-12-08: The project is renamed Understudy -> Switchboard (script `switchboard.ahk`, repo `switchboard`). Default branch is `main`. The tool is the repo root; the older analyses and per-game scripts (`cats`, `darkscrape`, `whitescrape`, `hots`, `diablo`) were removed and remain in history.
 - 2026-12-08: No coding or comment style is declared; code style is Claude's call.
+- 2026-12-09: `main` uses classic branch protection: signed commits required, rules enforced for admins, force pushes and deletions blocked. Pull requests are not required, because `prmerge` pushes the squashed commit itself. `prmerge` works on `main`.
