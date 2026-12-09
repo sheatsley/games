@@ -2,6 +2,11 @@
 
 Kept in sync with the project ledger.
 
+## Threads
+
+- Restructure repo as Switchboard: PR 1 squash-merged 2026-12-09; PR 2 (ledger update) merged. Done.
+- Update ledger for merged PRs: this docs PR (prmerge "Merged" status, workflow ownership). Open.
+
 ## Open TODOs
 
 (none)
@@ -19,4 +24,5 @@ Kept in sync with the project ledger.
 
 - 2026-12-08: The project is renamed Understudy -> Switchboard (script `switchboard.ahk`, repo `switchboard`). Default branch is `main`. The tool is the repo root; the older analyses and per-game scripts (`cats`, `darkscrape`, `whitescrape`, `hots`, `diablo`) were removed and remain in history.
 - 2026-12-08: No coding or comment style is declared; code style is Claude's call.
-- 2026-12-09: `main` uses classic branch protection: signed commits required, rules enforced for admins, force pushes and deletions blocked. Pull requests are not required, because `prmerge` pushes the squashed commit itself. `prmerge` works on `main`.
+- 2026-12-09: `main` uses classic branch protection: signed commits required, rules enforced for admins, force pushes and deletions blocked. Pull requests are not required, because `prmerge` pushes the squashed commit itself. `prmerge` works on `main`. Until 2026-12-09 `prmerge` left PRs shown as "Closed"; it now pushes Ryan's signed squash commit to the PR branch and then to `main`, so GitHub shows PRs as "Merged" and threads archive themselves.
+- 2026-12-09: The "Claude workflow management" project owns workflow changes (global CLAUDE.md and settings, the cloud setup script, `prmerge`, hooks, attribution rules, templates). Nothing about them is changed from this project.
